@@ -10,7 +10,11 @@ import type {
   SystemPromptInput,
   UpdateSystemPromptInput,
 } from "@/types";
-import { DEFAULT_SYSTEM_PROMPT, STORAGE_KEYS } from "@/config";
+import {
+  DEFAULT_SYSTEM_PROMPT,
+  STORAGE_KEYS,
+  SYSTEM_PROMPT_VERSION,
+} from "@/config";
 import { safeLocalStorage } from "@/lib";
 import { useApp } from "@/contexts";
 
@@ -181,6 +185,25 @@ export const useSystemPrompts = () => {
     [prompts, setSystemPrompt]
   );
 
+  /**
+   * Select the built-in default system prompt (e.g. the ALT Linux expert
+   * prompt) and clear any custom/Pluely prompt selection.
+   */
+  const handleSelectDefaultPrompt = useCallback(() => {
+    setSystemPrompt(DEFAULT_SYSTEM_PROMPT);
+    setSelectedPromptId(null);
+    safeLocalStorage.setItem(
+      STORAGE_KEYS.SYSTEM_PROMPT,
+      DEFAULT_SYSTEM_PROMPT
+    );
+    safeLocalStorage.setItem(
+      STORAGE_KEYS.SYSTEM_PROMPT_VERSION,
+      SYSTEM_PROMPT_VERSION
+    );
+    safeLocalStorage.removeItem(STORAGE_KEYS.SELECTED_SYSTEM_PROMPT_ID);
+    safeLocalStorage.removeItem("selected_pluely_prompt");
+  }, [setSystemPrompt]);
+
   return {
     prompts,
     isLoading,
@@ -192,5 +215,6 @@ export const useSystemPrompts = () => {
     refreshPrompts,
     clearError,
     handleSelectPrompt,
+    handleSelectDefaultPrompt,
   };
 };

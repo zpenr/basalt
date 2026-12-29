@@ -26,6 +26,8 @@ import { CreateEditDialog } from "./CreateEditDialog";
 import { PluelyPrompts } from "./PluelyPrompts";
 import { useState } from "react";
 import { PageLayout } from "@/layouts";
+import { useApp } from "@/contexts";
+import { ALT_LINUX_PROMPT_TITLE, DEFAULT_SYSTEM_PROMPT } from "@/config";
 
 const SystemPrompts = () => {
   const {
@@ -37,8 +39,13 @@ const SystemPrompts = () => {
     updatePrompt,
     selectedPromptId,
     handleSelectPrompt,
+    handleSelectDefaultPrompt,
     clearError,
   } = useSystemPrompts();
+  const { systemPrompt } = useApp();
+
+  const isDefaultSelected =
+    selectedPromptId === null && systemPrompt === DEFAULT_SYSTEM_PROMPT;
 
   const [search, setSearch] = useState("");
   const [isCreateEditDialogOpen, setIsCreateEditDialogOpen] = useState(false);
@@ -174,6 +181,44 @@ const SystemPrompts = () => {
           <p className="text-sm text-destructive">{error}</p>
         </div>
       )}
+      {/* Built-in system prompt */}
+      <div className="mb-6 space-y-3">
+        <div className="space-y-1">
+          <h3 className="text-sm font-medium">Встроенный системный промпт</h3>
+          <p className="text-xs text-muted-foreground">
+            Подготовлен по лабораторным работам: Bash, командная строка, пакеты
+            ALT, файловые системы/LVM/RAID, процессы, парольная политика и ИАФ.
+          </p>
+        </div>
+        <Card
+          className={`relative border lg:border-2 shadow-none p-4 pb-10 gap-0 cursor-pointer transition-all hover:shadow-sm max-w-md ${
+            isDefaultSelected
+              ? "!bg-primary/5 dark:!bg-primary/10 border-primary"
+              : "!bg-black/5 dark:!bg-white/5 border-transparent"
+          }`}
+          onClick={() => handleSelectDefaultPrompt()}
+        >
+          {isDefaultSelected && (
+            <CheckCircle2 className="size-5 text-green-500 flex-shrink-0 absolute top-2 right-2" />
+          )}
+          <CardHeader className="p-0 pb-0 select-none">
+            <div className="space-y-1.5">
+              <CardTitle className="text-base line-clamp-1 pr-6">
+                {ALT_LINUX_PROMPT_TITLE}
+              </CardTitle>
+              <CardDescription className="h-14 line-clamp-3 text-xs leading-relaxed">
+                {DEFAULT_SYSTEM_PROMPT.slice(0, 300)}…
+              </CardDescription>
+            </div>
+          </CardHeader>
+          <div className="absolute bottom-2 left-4 w-full flex items-center justify-between">
+            <span className="text-[10px] lg:text-xs text-muted-foreground select-none">
+              Встроенный • по умолчанию
+            </span>
+          </div>
+        </Card>
+      </div>
+
       {/* Search Bar */}
       <div className="flex items-center gap-2 justify-between">
         <div className="relative w-full md:w-1/2 lg:w-1/3 select-none">

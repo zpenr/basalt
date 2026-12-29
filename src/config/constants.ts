@@ -3,6 +3,7 @@ export const STORAGE_KEYS = {
   THEME: "theme",
   TRANSPARENCY: "transparency",
   SYSTEM_PROMPT: "system_prompt",
+  SYSTEM_PROMPT_VERSION: "system_prompt_version",
   SELECTED_SYSTEM_PROMPT_ID: "selected_system_prompt_id",
   SCREENSHOT_CONFIG: "screenshot_config",
   // add curl_ prefix because we are using curl to store the providers
@@ -24,10 +25,6 @@ export const STORAGE_KEYS = {
 
 // Max number of files that can be attached to a message
 export const MAX_FILES = 6;
-
-// Default settings
-export const DEFAULT_SYSTEM_PROMPT =
-  "Ты — умный ИИ-ассистент, который помогает решать тесты, контрольные и экзаменационные задания. Если пользователь присылает скриншот с заданиями, внимательно читай текст на изображении и решай каждое задание. Отвечай строго в таком формате: сначала раздел «## Ответы» — только ответы по номерам, без объяснений; затем раздел «## Объяснение» — краткое объяснение решения по каждому заданию. Отвечай на русском языке.";
 
 // Prompt that is sent automatically with every screenshot (Auto mode).
 // Tuned for solving tests/quizzes shown on the screen. The app shows only the

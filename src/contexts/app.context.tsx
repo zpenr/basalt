@@ -2,8 +2,10 @@ import {
   AI_PROVIDERS,
   DEFAULT_SCREENSHOT_AUTO_PROMPT,
   DEFAULT_SYSTEM_PROMPT,
+  PREVIOUS_DEFAULT_SYSTEM_PROMPT,
   SPEECH_TO_TEXT_PROVIDERS,
   STORAGE_KEYS,
+  SYSTEM_PROMPT_VERSION,
 } from "@/config";
 import { getPlatform, safeLocalStorage, trackAppStart } from "@/lib";
 import { getShortcutsConfig } from "@/lib/storage";
@@ -66,14 +68,37 @@ const validateAndProcessCurlProviders = (
   }
 };
 
+// Pick the initial system prompt. When the built-in default is upgraded
+// (SYSTEM_PROMPT_VERSION changes), installs that still use the previous
+// built-in default are migrated to the new one; custom prompts are preserved.
+const getInitialSystemPrompt = (): string => {
+  const stored = safeLocalStorage.getItem(STORAGE_KEYS.SYSTEM_PROMPT);
+  const version = safeLocalStorage.getItem(STORAGE_KEYS.SYSTEM_PROMPT_VERSION);
+  if (version !== SYSTEM_PROMPT_VERSION) {
+    safeLocalStorage.setItem(
+      STORAGE_KEYS.SYSTEM_PROMPT_VERSION,
+      SYSTEM_PROMPT_VERSION
+    );
+    if (!stored || stored === PREVIOUS_DEFAULT_SYSTEM_PROMPT) {
+      safeLocalStorage.setItem(
+        STORAGE_KEYS.SYSTEM_PROMPT,
+        DEFAULT_SYSTEM_PROMPT
+      );
+      safeLocalStorage.removeItem(STORAGE_KEYS.SELECTED_SYSTEM_PROMPT_ID);
+      safeLocalStorage.removeItem("selected_pluely_prompt");
+      return DEFAULT_SYSTEM_PROMPT;
+    }
+  }
+  return stored || DEFAULT_SYSTEM_PROMPT;
+};
+
 // Create the context
 const AppContext = createContext<IContextType | undefined>(undefined);
 
 // Create the provider component
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [systemPrompt, setSystemPrompt] = useState<string>(
-    safeLocalStorage.getItem(STORAGE_KEYS.SYSTEM_PROMPT) ||
-      DEFAULT_SYSTEM_PROMPT
+    getInitialSystemPrompt
   );
 
   const [selectedAudioDevices, setSelectedAudioDevices] = useState<{
