@@ -9,6 +9,14 @@ import AppRoutes from "./routes";
 const currentWindow = getCurrentWindow();
 const windowLabel = currentWindow.label;
 
+// Used by global.css to make only the overlay window background transparent
+// (the dashboard keeps its solid background).
+document.documentElement.dataset.window = windowLabel.startsWith("capture-overlay-")
+  ? "capture-overlay"
+  : windowLabel === "dashboard"
+  ? "dashboard"
+  : "overlay";
+
 // Render different components based on window label
 if (windowLabel.startsWith("capture-overlay-")) {
   const monitorIndex = parseInt(windowLabel.split("-")[2], 10) || 0;

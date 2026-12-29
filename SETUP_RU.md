@@ -32,6 +32,10 @@ https://github.com/iamsrikanthnani/pluely, доработанная под од�
   (`SW_SHOWNOACTIVATE`), размеры меняются без активации, а `set_focus` вызывается только
   для `Ctrl+Alt+\`, `Ctrl+Alt+I` и голосовых хоткеев. Можно решать тест, не выходя из
   активного поля в браузере.
+- **Настройка прозрачности без лицензии:** дашборд → **App Settings** → **Window Transparency**,
+  ползунок 0–100% (`0%` — полностью непрозрачный фон, `100%` — только текст и элементы).
+  Работает для оверлея и окна ответа (фон окна прозрачный, настраивается альфа-канал карточек
+  и popover), применяется сразу и сохраняется в `ui_preferences.json`.
 - **Смена горячих клавиш разблокирована без лицензии:** дашборд → **Cursor & Shortcuts** →
   **Change** у нужного действия, затем нажать новую комбинацию и **Save** (или **Reset** для
   возврата стандартных `Ctrl+Alt+*`). Можно менять и включать/выключать любые хоткеи.
@@ -163,6 +167,10 @@ Copy-Item "src-tauri\target\release\pluely.exe" "PluelyTest.exe" -Force
   (54 px в свёрнутом виде, до ~480 px для длинных ответов, контент прокручивается).
 - `src/components/DragButton.tsx` — перемещение окна мышью за «ручку» без лицензии.
 - `src-tauri/src/shortcuts.rs` — перемещение окна `Ctrl+Alt+стрелки` разблокировано без лицензии.
+- `src/pages/settings/components/Theme.tsx`, `src/contexts/theme.context.tsx`,
+  `src/main.tsx`, `src/global.css`, `src-tauri/src/settings.rs` — прозрачность и тема доступны
+  без лицензии, фон оверлея прозрачный, ползунок 0–100% с отображением процентов,
+  сохранение в `ui_preferences.json` (переживает перезапуск).
 - `src/pages/shortcuts/components/shortcuts/ShortcutManager.tsx` — смена хоткеев доступна без
   лицензии (убраны замки и промпт лицензии).
 - `src/config/ai-providers.constants.ts` — встроенный провайдер `opencode-go`

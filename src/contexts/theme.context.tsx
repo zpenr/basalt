@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { STORAGE_KEYS } from "@/config/";
 
 type Theme = "dark" | "light" | "system";
@@ -38,6 +39,46 @@ export function ThemeProvider({
     const stored = localStorage.getItem(STORAGE_KEYS.TRANSPARENCY);
     return stored ? parseInt(stored, 10) : 10;
   });
+
+  // Restore durable UI preferences (theme + transparency) from the app data
+  // directory so they survive abrupt exits, where localStorage may not flush.
+  useEffect(() => {
+    let cancelled = false;
+    const loadPreferences = async () => {
+      try {
+        const saved = await invoke<string | null>("load_ui_preferences");
+        if (!saved || cancelled) return;
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.transparency === "number") {
+          setTransparency(Math.min(100, Math.max(0, parsed.transparency)));
+        }
+        if (
+          parsed.theme === "light" ||
+          parsed.theme === "dark" ||
+          parsed.theme === "system"
+        ) {
+          setTheme(parsed.theme);
+        }
+      } catch (error) {
+        console.debug("Failed to load UI preferences:", error);
+      }
+    };
+    loadPreferences();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const persistPreferences = (nextTheme: Theme, nextTransparency: number) => {
+    invoke("save_ui_preferences", {
+      config: JSON.stringify({
+        theme: nextTheme,
+        transparency: nextTransparency,
+      }),
+    }).catch((error) => {
+      console.debug("Failed to save UI preferences:", error);
+    });
+  };
 
   const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
   const isSystemThemeDark = mediaQuery.matches;
@@ -108,6 +149,7 @@ export function ThemeProvider({
   const onSetTransparency = (transparency: number) => {
     localStorage.setItem(STORAGE_KEYS.TRANSPARENCY, transparency.toString());
     setTransparency(transparency);
+    persistPreferences(theme, transparency);
   };
 
   const value = {
@@ -115,6 +157,7 @@ export function ThemeProvider({
     setTheme: (newTheme: Theme) => {
       localStorage.setItem(storageKey, newTheme);
       setTheme(newTheme);
+      persistPreferences(newTheme, transparency);
     },
     isSystemThemeDark,
     transparency,

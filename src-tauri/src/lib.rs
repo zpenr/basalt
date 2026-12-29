@@ -93,6 +93,8 @@ pub fn run() {
             shortcuts::exit_app,
             settings::save_provider_config,
             settings::load_provider_config,
+            settings::save_ui_preferences,
+            settings::load_ui_preferences,
             activate::activate_license_api,
             activate::deactivate_license_api,
             activate::validate_license_api,
