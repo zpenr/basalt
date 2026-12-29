@@ -57,6 +57,56 @@ pub fn remove_from_taskbar<R: Runtime>(window: &WebviewWindow<R>) {
     }
 }
 
+/// Show a hidden window without activating it (Windows: SW_SHOWNOACTIVATE).
+/// Used so a global screenshot hotkey never steals focus from the browser.
+#[cfg(target_os = "windows")]
+pub fn show_window_no_activate<R: Runtime>(window: &WebviewWindow<R>) {
+    use std::ffi::c_void;
+
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn ShowWindow(hwnd: *mut c_void, ncmdshow: i32) -> i32;
+    }
+
+    const SW_SHOWNOACTIVATE: i32 = 4;
+
+    if let Ok(hwnd) = window.hwnd() {
+        unsafe {
+            ShowWindow(hwnd.0 as *mut c_void, SW_SHOWNOACTIVATE);
+        }
+    }
+    remove_from_taskbar(window);
+}
+
+#[cfg(not(target_os = "windows"))]
+pub fn show_window_no_activate<R: Runtime>(window: &WebviewWindow<R>) {
+    let _ = window.show();
+}
+
+/// Hide the main window natively (Windows: SW_HIDE, without touching styles).
+#[cfg(target_os = "windows")]
+pub fn hide_window<R: Runtime>(window: &WebviewWindow<R>) {
+    use std::ffi::c_void;
+
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn ShowWindow(hwnd: *mut c_void, ncmdshow: i32) -> i32;
+    }
+
+    const SW_HIDE: i32 = 0;
+
+    if let Ok(hwnd) = window.hwnd() {
+        unsafe {
+            ShowWindow(hwnd.0 as *mut c_void, SW_HIDE);
+        }
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+pub fn hide_window<R: Runtime>(window: &WebviewWindow<R>) {
+    let _ = window.hide();
+}
+
 /// Sets up the main window with custom positioning
 pub fn setup_main_window(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     // Try different possible window labels

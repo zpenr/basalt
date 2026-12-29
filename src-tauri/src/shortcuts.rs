@@ -10,6 +10,7 @@ use tokio::time::{sleep, Duration};
 #[cfg(target_os = "macos")]
 use tauri_nspanel::ManagerExt;
 
+use crate::window::{hide_window, show_window_no_activate};
 use crate::window::show_dashboard_window;
 #[cfg(target_os = "windows")]
 use crate::window::remove_from_taskbar;
@@ -187,15 +188,10 @@ fn handle_toggle_window<R: Runtime>(app: &AppHandle<R>) {
     {
         match window.is_visible() {
             Ok(true) => {
-                if let Err(e) = window.hide() {
-                    eprintln!("Failed to hide window: {}", e);
-                }
+                hide_window(&window);
             }
             Ok(false) => {
-                if let Err(e) = window.show() {
-                    eprintln!("Failed to show window: {}", e);
-                }
-                remove_from_taskbar(&window);
+                show_window_no_activate(&window);
                 if let Err(e) = window.set_focus() {
                     eprintln!("Failed to focus window: {}", e);
                 }
@@ -252,10 +248,7 @@ fn handle_audio_shortcut<R: Runtime>(app: &AppHandle<R>) {
     if let Some(window) = app.get_webview_window("main") {
         // Ensure window is visible
         if let Ok(false) = window.is_visible() {
-            if let Err(_e) = window.show() {
-                return;
-            }
-            remove_from_taskbar(&window);
+            show_window_no_activate(&window);
             if let Err(e) = window.set_focus() {
                 eprintln!("Failed to focus window: {}", e);
             }
@@ -274,11 +267,7 @@ fn handle_screenshot_shortcut<R: Runtime>(app: &AppHandle<R>) {
         // If the overlay was hidden with the X button, bring it back so the
         // answer is actually visible (without stealing focus from the browser).
         if let Ok(false) = window.is_visible() {
-            if let Err(e) = window.show() {
-                eprintln!("Failed to show window for screenshot: {}", e);
-            }
-            #[cfg(target_os = "windows")]
-            remove_from_taskbar(&window);
+            show_window_no_activate(&window);
         }
 
         // Emit event to trigger screenshot - frontend will determine auto/manual mode
@@ -293,11 +282,7 @@ fn handle_system_audio_shortcut<R: Runtime>(app: &AppHandle<R>) {
     if let Some(window) = app.get_webview_window("main") {
         // Ensure window is visible
         if let Ok(false) = window.is_visible() {
-            if let Err(e) = window.show() {
-                eprintln!("Failed to show window: {}", e);
-                return;
-            }
-            remove_from_taskbar(&window);
+            show_window_no_activate(&window);
             if let Err(e) = window.set_focus() {
                 eprintln!("Failed to focus window: {}", e);
             }
@@ -608,8 +593,7 @@ fn handle_focus_input<R: Runtime>(app: &AppHandle<R>) {
     if let Some(window) = app.get_webview_window("main") {
         // Ensure window is visible
         if let Ok(false) = window.is_visible() {
-            let _ = window.show();
-            remove_from_taskbar(&window);
+            show_window_no_activate(&window);
         }
 
         let _ = window.set_focus();
@@ -654,9 +638,7 @@ fn handle_move_window<R: Runtime>(app: &AppHandle<R>, direction: &str) {
 #[tauri::command]
 pub fn hide_main_window(app: tauri::AppHandle) -> Result<(), String> {
     if let Some(window) = app.get_webview_window("main") {
-        window
-            .hide()
-            .map_err(|e| format!("Failed to hide window: {}", e))?;
+        hide_window(&window);
     }
     Ok(())
 }
