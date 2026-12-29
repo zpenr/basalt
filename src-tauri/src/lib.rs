@@ -3,6 +3,7 @@ mod activate;
 mod api;
 mod capture;
 mod db;
+mod settings;
 mod shortcuts;
 mod window;
 use std::sync::{Arc, Mutex};
@@ -90,6 +91,8 @@ pub fn run() {
             shortcuts::set_always_on_top,
             shortcuts::hide_main_window,
             shortcuts::exit_app,
+            settings::save_provider_config,
+            settings::load_provider_config,
             activate::activate_license_api,
             activate::deactivate_license_api,
             activate::validate_license_api,

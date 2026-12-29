@@ -60,8 +60,9 @@ https://github.com/iamsrikanthnani/pluely, доработанная под од�
 3. Получите API-ключ в OpenCode Console: https://opencode.ai/console → API keys
    (нужна активная подписка OpenCode Go; обычный вход в OpenCode ключ не продлевает —
    нужен именно новый ключ на странице API keys).
-4. Вставьте ключ в поле **API Key**. Он хранится только локально в приложении и уходит
-   напрямую в `opencode.ai`.
+4. Вставьте ключ в поле **API Key**. Он хранится локально: в `%APPDATA%\com.pluely.testsolver\provider_config.json`
+   (синхронная запись на диск) и дублируется в localStorage, поэтому сохраняется после перезапуска
+   и даже аварийного закрытия приложения. Наружу уходит только в `opencode.ai`.
 5. Проверьте, что кнопка скриншота в оверлее активна (не серая).
 
 Другие vision-модели OpenCode Go с `chat-completions` (можно вписать в `MODEL` вместо
@@ -143,6 +144,9 @@ Copy-Item "src-tauri\target\release\pluely.exe" "PluelyTest.exe" -Force
 - `src/config/constants.ts` — дефолтный системный промпт и промпт скриншота «Реши тест».
 - `src/components/AnswerBlock.tsx` — вывод только ответов; объяснение скрыто до нажатия
   «Показать объяснение» (используется в оверлее, истории чата и просмотре диалога).
+- `src-tauri/src/settings.rs`, `src/contexts/app.context.tsx` — выбранный провайдер и API-ключ
+  сохраняются в `%APPDATA%\com.pluely.testsolver\provider_config.json` (синхронно, до записи в
+  localStorage), при старте файл имеет приоритет над localStorage.
 - `src-tauri/src/window.rs`, `src-tauri/src/shortcuts.rs`, `src/pages/app/index.tsx` —
   окно убрано из панели задач Windows (`WS_EX_TOOLWINDOW`, без `WS_EX_APPWINDOW`,
   переприменяется после показа), добавлена кнопка скрытия окна и команда `hide_main_window`,

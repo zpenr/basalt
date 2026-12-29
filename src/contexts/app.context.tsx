@@ -110,6 +110,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       model: "deepseek-v4.1-flash",
     },
   });
+  const [providerConfigLoaded, setProviderConfigLoaded] = useState(false);
 
   // STT Providers
   const [customSttProviders, setCustomSttProviders] = useState<TYPE_PROVIDER[]>(
@@ -199,7 +200,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [hasActiveLicense]);
 
   // Function to load AI, STT, system prompt and screenshot config data from storage
-  const loadData = () => {
+  const loadData = (
+    providerConfigOverride?: {
+      provider: string;
+      variables: Record<string, string>;
+    } | null
+  ) => {
     // Load system prompt
     const savedSystemPrompt = safeLocalStorage.getItem(
       STORAGE_KEYS.SYSTEM_PROMPT
@@ -245,12 +251,19 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
     setCustomSttProviders(sttList);
 
-    // Load selected AI provider
+    // Load selected AI provider. The durable JSON file (provider_config.json)
+    // takes precedence over localStorage so the API key survives restarts.
     const savedSelectedAi = safeLocalStorage.getItem(
       STORAGE_KEYS.SELECTED_AI_PROVIDER
     );
-    if (savedSelectedAi) {
-      setSelectedAIProvider(JSON.parse(savedSelectedAi));
+    if (providerConfigOverride?.provider) {
+      setSelectedAIProvider(providerConfigOverride);
+    } else if (savedSelectedAi) {
+      try {
+        setSelectedAIProvider(JSON.parse(savedSelectedAi));
+      } catch {
+        console.warn("Failed to parse selected AI provider");
+      }
     }
 
     // Load selected STT provider
@@ -307,6 +320,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         console.warn("Failed to parse selected audio devices");
       }
     }
+    setProviderConfigLoaded(true);
   };
 
   const updateCursor = (type: CursorType | undefined) => {
@@ -337,6 +351,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   // Load data on mount
   useEffect(() => {
+    let cancelled = false;
+
     const initializeApp = async () => {
       // Load license and data
       await getActiveLicenseStatus();
@@ -352,9 +368,35 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         console.debug("Failed to track app start:", error);
       }
     };
-    // Load data
-    loadData();
-    initializeApp();
+
+    const initialize = async () => {
+      let providerFromFile: {
+        provider: string;
+        variables: Record<string, string>;
+      } | null = null;
+      try {
+        const saved = await invoke<string | null>("load_provider_config");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed.provider === "string") {
+            providerFromFile = parsed;
+          }
+        }
+      } catch (error) {
+        console.debug("Failed to load provider config:", error);
+      }
+
+      if (cancelled) return;
+      // Load data
+      loadData(providerFromFile);
+      initializeApp();
+    };
+
+    initialize();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Handle customizable settings on state changes
@@ -497,15 +539,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     checkImageSupport();
   }, [pluelyApiEnabled, selectedAIProvider.provider]);
 
-  // Sync selected AI to localStorage
+  // Sync selected AI provider to localStorage and to the durable JSON file
   useEffect(() => {
-    if (selectedAIProvider.provider) {
-      safeLocalStorage.setItem(
-        STORAGE_KEYS.SELECTED_AI_PROVIDER,
-        JSON.stringify(selectedAIProvider)
-      );
+    if (!providerConfigLoaded || !selectedAIProvider.provider) {
+      return;
     }
-  }, [selectedAIProvider]);
+    const serialized = JSON.stringify(selectedAIProvider);
+    safeLocalStorage.setItem(STORAGE_KEYS.SELECTED_AI_PROVIDER, serialized);
+    invoke("save_provider_config", { config: serialized }).catch((error) => {
+      console.error("Failed to save provider config:", error);
+    });
+  }, [selectedAIProvider, providerConfigLoaded]);
 
   // Sync selected STT to localStorage
   useEffect(() => {
