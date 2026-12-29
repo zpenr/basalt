@@ -32,6 +32,9 @@ https://github.com/iamsrikanthnani/pluely, доработанная под од�
   (`SW_SHOWNOACTIVATE`), размеры меняются без активации, а `set_focus` вызывается только
   для `Ctrl+Alt+\`, `Ctrl+Alt+I` и голосовых хоткеев. Можно решать тест, не выходя из
   активного поля в браузере.
+- **Смена горячих клавиш разблокирована без лицензии:** дашборд → **Cursor & Shortcuts** →
+  **Change** у нужного действия, затем нажать новую комбинацию и **Save** (или **Reset** для
+  возврата стандартных `Ctrl+Alt+*`). Можно менять и включать/выключать любые хоткеи.
 - **Закрытие окна:** кнопка **×** в строке ввода скрывает окно полностью (возврат —
   `Ctrl+Alt+\`); кнопка **×** в шапке ответа (или `Esc`/клик вне окна) закрывает ответ и
   сворачивает окно до компактной строки ввода.
@@ -160,6 +163,8 @@ Copy-Item "src-tauri\target\release\pluely.exe" "PluelyTest.exe" -Force
   (54 px в свёрнутом виде, до ~480 px для длинных ответов, контент прокручивается).
 - `src/components/DragButton.tsx` — перемещение окна мышью за «ручку» без лицензии.
 - `src-tauri/src/shortcuts.rs` — перемещение окна `Ctrl+Alt+стрелки` разблокировано без лицензии.
+- `src/pages/shortcuts/components/shortcuts/ShortcutManager.tsx` — смена хоткеев доступна без
+  лицензии (убраны замки и промпт лицензии).
 - `src/config/ai-providers.constants.ts` — встроенный провайдер `opencode-go`
   (`https://opencode.ai/inference/go/openai/v1/chat/completions`, `{{IMAGE}}`, User-Agent и
   `x-opencode-session`).
