@@ -130,20 +130,13 @@ export function ThemeProvider({
     };
   }, [theme]);
 
-  // Apply transparency globally
+  // Apply transparency globally to the whole overlay content
   useEffect(() => {
     const root = window.document.documentElement;
     const opacity = (100 - transparency) / 100;
 
-    // Apply opacity to CSS variables
+    root.style.setProperty("--window-opacity", opacity.toString());
     root.style.setProperty("--opacity", opacity.toString());
-
-    // Apply backdrop filter when transparency is active
-    if (transparency > 0) {
-      root.style.setProperty("--backdrop-blur", "blur(12px)");
-    } else {
-      root.style.setProperty("--backdrop-blur", "none");
-    }
   }, [transparency]);
 
   const onSetTransparency = (transparency: number) => {

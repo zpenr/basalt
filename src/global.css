@@ -122,25 +122,16 @@
   }
 }
 
-/* The overlay window itself is transparent: only the card/popover surfaces
-   painted with --opacity are visible, so the transparency slider reveals the
-   desktop/browser behind the overlay. */
+/* The overlay window itself is transparent. The transparency slider fades
+   the ENTIRE overlay content (background, text, buttons, popovers) via
+   --window-opacity, so everything becomes see-through uniformly. */
 html[data-window="overlay"],
 html[data-window="overlay"] body {
   background-color: transparent !important;
 }
 
-/* Apply global transparency */
-[data-slot="card"] {
-  background-color: rgb(from var(--card) r g b / var(--opacity, 1)) !important;
-  backdrop-filter: var(--backdrop-blur, none);
-}
-
-[data-slot="popover-content"] {
-  background-color: rgb(
-    from var(--popover) r g b / var(--opacity, 1)
-  ) !important;
-  backdrop-filter: var(--backdrop-blur, none);
+html[data-window="overlay"] body {
+  opacity: var(--window-opacity, 1);
 }
 
 * {

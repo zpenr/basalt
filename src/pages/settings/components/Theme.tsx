@@ -81,7 +81,7 @@ export const Theme = () => {
       <div className="space-y-2">
         <Header
           title="Window Transparency"
-          description="Adjust the transparency level of the application window"
+          description="Adjust the transparency level of the overlay window (all content)"
         />
         <div className="space-y-3">
           <div className="flex items-center gap-4 mt-4">
@@ -99,9 +99,9 @@ export const Theme = () => {
           </div>
 
           <p className="text-xs text-muted-foreground/70">
-            💡 Tip: Higher transparency lets you see through the overlay (0% —
-            полностью непрозрачно, 100% — только текст и элементы управления).
-            Changes apply immediately.
+            💡 Tip: прозрачность применяется ко всему окну целиком — фону, тексту,
+            кнопкам и ответам. 0% — полностью непрозрачно, 50% — полупрозрачно,
+            100% — окно полностью прозрачное. Изменения применяются сразу.
           </p>
         </div>
       </div>
