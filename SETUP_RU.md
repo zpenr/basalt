@@ -67,21 +67,24 @@ https://github.com/iamsrikanthnani/pluely, доработанная под од�
 3. Получите API-ключ в OpenCode Console: https://opencode.ai/console → API keys
    (нужна активная подписка OpenCode Go; обычный вход в OpenCode ключ не продлевает —
    нужен именно новый ключ на странице API keys).
-4. Вставьте ключ в поле **API Key**. Он хранится локально: в `%APPDATA%\com.pluely.testsolver\provider_config.json`
+4. Вставьте ключ в поле **API Key** — после этого список **Model** ниже сам загрузится
+   с API провайдера (для `opencode-go` — 34 чат-модели с названиями) и станет выпадающим
+   списком; выберите нужную модель (кнопка со стрелкой обновляет список). Ключ хранится
+   локально: в `%APPDATA%\com.pluely.testsolver\provider_config.json`
    (синхронная запись на диск) и дублируется в localStorage, поэтому сохраняется после перезапуска
    и даже аварийного закрытия приложения. Наружу уходит только в `opencode.ai`.
 5. Проверьте, что кнопка скриншота в оверлее активна (не серая).
 
-Другие vision-модели OpenCode Go с `chat-completions` (можно вписать в `MODEL` вместо
-`deepseek-v4.1-flash`): `glm-5.3-flash`, `kimi-k3.2-flash`, `minimax-m3.1-flash`,
-`qwen3.8-flash`, `mimo-v2.6-flash`, `hy4-flash`, `glm-5.4`, `longcat-2.5`, `step-5`.
-Актуальный список моделей и их возможностей: https://opencode.ai/inference/go/v1/models
+Другие vision-модели OpenCode Go с `chat-completions` (их можно выбрать в списке **Model**):
+`glm-5.3-flash`, `kimi-k3.2-flash`, `minimax-m3.1-flash`, `qwen3.8-flash`, `mimo-v2.6-flash`,
+`hy4-flash`, `glm-5.4`, `longcat-2.5`, `step-5`. Если список моделей получить не удалось
+(например, у провайдера нет `/models`), поле автоматически превращается в текстовый ввод.
 
 Запросы к OpenCode Go идут через встроенный HTTP-клиент Tauri (Rust), потому что API
 `opencode.ai` не отдаёт CORS-заголовки для webview; остальные провайдеры работают как раньше.
 
 Можно подключить и любого другого провайдера (gemini, openrouter, openai, ollama и т.д.) —
-просто выберите его в **Select AI Provider** и заполните `API Key` / `MODEL`.
+просто выберите его в **Select AI Provider** и заполните `API Key` / `Model`.
 
 > Названия моделей у провайдеров меняются — если модель из примера недоступна, выберите любую
 > актуальную модель с поддержкой изображений в личном кабинете провайдера.
@@ -174,6 +177,9 @@ Copy-Item "src-tauri\target\release\pluely.exe" "PluelyTest.exe" -Force
   сохранение в `ui_preferences.json` (переживает перезапуск).
 - `src/pages/shortcuts/components/shortcuts/ShortcutManager.tsx` — смена хоткеев доступна без
   лицензии (убраны замки и промпт лицензии).
+- `src/pages/dev/components/ai-configs/ModelSelect.tsx`, `Providers.tsx` — выбор модели
+  выпадающим списком; модели запрашиваются по API (`/models`, через Tauri HTTP) при вводе
+  ключа/смене провайдера, с кнопкой обновления; при ошибке — ручной ввод.
 - `src/config/ai-providers.constants.ts` — встроенный провайдер `opencode-go`
   (`https://opencode.ai/inference/go/openai/v1/chat/completions`, `{{IMAGE}}`, User-Agent и
   `x-opencode-session`).

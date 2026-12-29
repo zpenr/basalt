@@ -3,6 +3,7 @@ import { UseSettingsReturn } from "@/types";
 import curl2Json, { ResultJSON } from "@bany/curl-to-json";
 import { KeyIcon, TrashIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ModelSelect } from "./ModelSelect";
 
 export const Providers = ({
   allAiProviders,
@@ -183,6 +184,34 @@ export const Providers = ({
               if (!variable?.key || !selectedAIProvider?.variables) return "";
               return selectedAIProvider.variables[variable.key] || "";
             };
+
+            const providerCurl =
+              allAiProviders?.find(
+                (p) => p?.id === selectedAIProvider?.provider
+              )?.curl || "";
+            const providerId = selectedAIProvider?.provider || "";
+
+            if (variable?.key === "model") {
+              return (
+                <ModelSelect
+                  key={variable.key}
+                  providerCurl={providerCurl}
+                  providerId={providerId}
+                  variables={selectedAIProvider?.variables || {}}
+                  value={getVariableValue()}
+                  onChange={(value) => {
+                    if (!variable?.key || !selectedAIProvider) return;
+                    onSetSelectedAIProvider({
+                      ...selectedAIProvider,
+                      variables: {
+                        ...selectedAIProvider.variables,
+                        [variable.key]: value,
+                      },
+                    });
+                  }}
+                />
+              );
+            }
 
             return (
               <div className="space-y-1" key={variable?.key}>
