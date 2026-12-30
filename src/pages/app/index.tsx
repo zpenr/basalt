@@ -1,4 +1,4 @@
-import { Card, CustomCursor, Button } from "@/components";
+import { Card, CustomCursor, Button, DragButton } from "@/components";
 import { Completion } from "./components";
 import { useApp } from "@/hooks";
 import { useApp as useAppContext } from "@/contexts";
@@ -47,6 +47,7 @@ const App = () => {
           >
             <SettingsIcon className="h-4 w-4" />
           </Button>
+          <DragButton />
         </Card>
         {customizable.cursor.type === "invisible" && platform !== "linux" ? (
           <CustomCursor />
