@@ -28,13 +28,11 @@ const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 
 export function ThemeProvider({
   children,
-  defaultTheme = "system",
   storageKey = STORAGE_KEYS.THEME,
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
-  );
+  // Light theme only (black/dark surfaces were removed from the interface).
+  const [theme, setTheme] = useState<Theme>("light");
   const [transparency, setTransparency] = useState<number>(() => {
     const stored = localStorage.getItem(STORAGE_KEYS.TRANSPARENCY);
     return stored ? parseInt(stored, 10) : 10;
@@ -57,7 +55,8 @@ export function ThemeProvider({
           parsed.theme === "dark" ||
           parsed.theme === "system"
         ) {
-          setTheme(parsed.theme);
+          // The app uses a single light theme (no dark/black surfaces).
+          setTheme("light");
         }
       } catch (error) {
         console.debug("Failed to load UI preferences:", error);
@@ -100,15 +99,10 @@ export function ThemeProvider({
   useEffect(() => {
     const root = window.document.documentElement;
 
-    const applyTheme = (currentTheme: Theme) => {
-      root.classList.remove("light", "dark");
-
-      if (currentTheme === "system") {
-        const systemTheme = mediaQuery.matches ? "dark" : "light";
-        root.classList.add(systemTheme);
-      } else {
-        root.classList.add(currentTheme);
-      }
+    const applyTheme = (_currentTheme: Theme) => {
+      // Black/dark surfaces are removed from the interface: always light.
+      root.classList.remove("dark");
+      root.classList.add("light");
     };
 
     const updateTheme = () => {
@@ -147,10 +141,11 @@ export function ThemeProvider({
 
   const value = {
     theme,
-    setTheme: (newTheme: Theme) => {
-      localStorage.setItem(storageKey, newTheme);
-      setTheme(newTheme);
-      persistPreferences(newTheme, transparency);
+    setTheme: (_newTheme: Theme) => {
+      // Light theme is fixed: no dark/black surfaces in the interface.
+      localStorage.setItem(storageKey, "light");
+      setTheme("light");
+      persistPreferences("light", transparency);
     },
     isSystemThemeDark,
     transparency,
